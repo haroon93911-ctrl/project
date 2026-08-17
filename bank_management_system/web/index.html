@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apex National Bank — Executive Banking System</title>
+  <meta name="description" content="Simple & Secure Bank Management System with Executive Manager Suite and Customer Online Banking." />
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Navigation Header -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand">
+        <span class="brand-icon">🏛️</span>
+        <div class="brand-text">
+          <span class="brand-title">APEX NATIONAL BANK</span>
+          <span class="brand-sub" id="navSubtitle">Executive Banking System</span>
+        </div>
+      </div>
+      
+      <div class="nav-right" id="navUserBox" style="display: none;">
+        <span class="user-badge" id="navUserBadge">👤 User</span>
+        <button class="btn btn-outline-danger btn-sm" id="btnLogout">🚪 Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="app-container">
+
+    <!-- 1. AUTHENTICATION / PORTAL SELECT VIEW -->
+    <section id="viewAuth" class="view-section active">
+      <div class="auth-card">
+        <!-- Auth Tabs -->
+        <div class="tab-nav">
+          <button class="tab-btn active" data-tab="tabManager">🏛️ Bank Manager Suite</button>
+          <button class="tab-btn" data-tab="tabCustomer">💳 Customer Login</button>
+          <button class="tab-btn" data-tab="tabRegister">➕ Open New Account</button>
+        </div>
+
+        <!-- Tab 1: Manager Login -->
+        <div id="tabManager" class="tab-pane active">
+          <div class="tab-header">
+            <h3>Bank Executive Access</h3>
+            <p>Full authority to view all accounts, vault reserves, customer dossiers, & login audit logs.</p>
+          </div>
+          <form id="formManagerLogin">
+            <div class="form-group">
+              <label>Manager Username</label>
+              <input type="text" id="mgrUsername" class="form-control" value="admin" required />
+            </div>
+            <div class="form-group">
+              <label>Manager Password</label>
+              <div class="input-password-wrap">
+                <input type="password" id="mgrPassword" class="form-control" value="admin123" required />
+                <button type="button" class="btn-toggle-pwd" onclick="togglePasswordVisibility('mgrPassword')">👁️</button>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-indigo btn-block">Access Bank Manager Suite 🏛️ →</button>
+            <p class="form-hint">🔑 Default Manager Login: <strong>username: admin</strong> | <strong>password: admin123</strong></p>
+          </form>
+        </div>
+
+        <!-- Tab 2: Customer Login -->
+        <div id="tabCustomer" class="tab-pane">
+          <div class="tab-header">
+            <h3>Customer Online Banking</h3>
+            <p>Access your personal balance, make deposits, withdrawals, and check your statement.</p>
+          </div>
+          <form id="formCustomerLogin">
+            <div class="form-group">
+              <label>6-Digit Account Number</label>
+              <input type="text" id="custAccNum" class="form-control" placeholder="e.g. 100001" required />
+            </div>
+            <div class="form-group">
+              <label>4-Digit Security PIN</label>
+              <div class="input-password-wrap">
+                <input type="password" id="custPin" class="form-control" maxlength="4" placeholder="••••" required />
+                <button type="button" class="btn-toggle-pwd" onclick="togglePasswordVisibility('custPin')">👁️</button>
+              </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; margin-bottom: 0.85rem;">
+              <button type="button" class="btn-link" style="background:none; border:none; color:var(--accent-blue); font-size:0.82rem; font-weight:600; cursor:pointer; text-decoration:underline;" onclick="showModal('modalFindAccount')">🔍 Forgot Account No? Find by Mobile</button>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Log In to Customer Account →</button>
+            <p class="form-hint">💡 New user? Click <strong>'Open New Account'</strong> tab above.</p>
+          </form>
+        </div>
+
+        <!-- Tab 3: Open Account -->
+        <div id="tabRegister" class="tab-pane">
+          <div class="tab-header">
+            <h3>Open a New Bank Account</h3>
+            <p>Fill out your details. A unique 6-digit account number is auto-created.</p>
+          </div>
+          <form id="formRegister">
+            <div class="form-group">
+              <label>Customer Full Name</label>
+              <input type="text" id="regName" class="form-control" placeholder="e.g. Alex Mercer" required />
+            </div>
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="tel" id="regPhone" class="form-control" placeholder="e.g. 9876543210" required />
+            </div>
+            <div class="form-row">
+              <div class="form-group col-half">
+                <label>4-Digit Security PIN</label>
+                <input type="password" id="regPin" class="form-control" maxlength="4" placeholder="••••" required />
+              </div>
+              <div class="form-group col-half">
+                <label>Initial Deposit ($)</label>
+                <input type="number" id="regDeposit" class="form-control" value="250.00" min="0" step="0.01" required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-emerald btn-block">Create Bank Account ✓</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 🏛️ EXECUTIVE BANK MANAGER SUITE -->
+    <section id="viewManager" class="view-section">
+      <div class="manager-layout">
+        <!-- Sub-Navigation for Manager -->
+        <div class="sub-nav">
+          <button class="sub-nav-btn active" data-mgrtab="mgrOverview">📊 Financial Analytics & Overview</button>
+          <button class="sub-nav-btn" data-mgrtab="mgrDirectory">👥 Customer Accounts Directory</button>
+          <button class="sub-nav-btn" data-mgrtab="mgrLedger">📜 Global System Ledger</button>
+          <button class="sub-nav-btn" data-mgrtab="mgrSecurity">🔐 Security & Login Audit</button>
+        </div>
+
+        <!-- Manager Tab 1: Financial Overview -->
+        <div id="mgrOverview" class="mgr-tab-pane active">
+          <!-- 4 KPI Metrics -->
+          <div class="kpi-grid">
+            <div class="kpi-card border-emerald">
+              <span class="kpi-title">TOTAL BANK VAULT RESERVES</span>
+              <h2 class="kpi-value text-emerald" id="kpiVaultReserves">$0.00</h2>
+              <span class="kpi-sub" id="kpiAvgBalance">Avg per account: $0.00</span>
+            </div>
+            <div class="kpi-card border-blue">
+              <span class="kpi-title">ACTIVE CUSTOMER ACCOUNTS</span>
+              <h2 class="kpi-value text-blue" id="kpiTotalAccounts">0 Accounts</h2>
+              <span class="kpi-sub" id="kpiTotalTx">Total Bank Transactions: 0</span>
+            </div>
+            <div class="kpi-card border-indigo">
+              <span class="kpi-title">TOTAL DEPOSITS (INFLOWS)</span>
+              <h2 class="kpi-value text-indigo" id="kpiTotalInflow">+$0.00</h2>
+              <span class="kpi-sub" id="kpiLogins">Successful Logins: 0</span>
+            </div>
+            <div class="kpi-card border-crimson">
+              <span class="kpi-title">TOTAL WITHDRAWALS (OUTFLOWS)</span>
+              <h2 class="kpi-value text-crimson" id="kpiTotalOutflow">-$0.00</h2>
+              <span class="kpi-sub text-crimson" id="kpiFailedLogins">Security Alerts: 0 failed</span>
+            </div>
+          </div>
+
+          <div class="dashboard-split">
+            <!-- Recent Transactions Table -->
+            <div class="card flex-2">
+              <div class="card-header">
+                <h4>⚡ Live Bank Activity Feed (Latest System Transactions)</h4>
+              </div>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Timestamp</th>
+                      <th>Account No.</th>
+                      <th>Customer Name</th>
+                      <th>Type</th>
+                      <th>Amount ($)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="feedTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Quick Actions Panel -->
+            <div class="card flex-1 quick-actions-panel">
+              <div class="card-header">
+                <h4>🛠️ Quick Manager Actions</h4>
+              </div>
+              <div class="action-buttons-list">
+                <button class="btn btn-emerald btn-block" onclick="showModal('modalManagerCreateAcc')">➕ Open New Customer Account</button>
+                <button class="btn btn-slate btn-block" onclick="refreshManagerView()">🔄 Refresh Financial Overview</button>
+                <button class="btn btn-blue btn-block" onclick="switchToCustomerLogin()">💳 Switch to Customer View</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Manager Tab 2: Customer Directory (Masked PINs) -->
+        <div id="mgrDirectory" class="mgr-tab-pane">
+          <div class="card">
+            <div class="card-header-bar">
+              <div>
+                <h4>👥 Customer Accounts Directory</h4>
+                <p class="text-muted">Customer PINs are protected and masked as ••••.</p>
+              </div>
+              <div class="search-filter-box">
+                <input type="text" id="dirSearchInput" class="form-control-sm" placeholder="🔍 Search Name, Account, Phone..." />
+                <button class="btn btn-sm btn-primary" onclick="filterDirectory()">Filter</button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="resetDirectoryFilter()">Reset</button>
+              </div>
+            </div>
+
+            <!-- Filter Pills -->
+            <div class="filter-pills-row">
+              <span class="filter-label">Quick Filters:</span>
+              <button class="pill-btn active" data-dirfilter="all" onclick="setDirectoryPill(this, 'all')">All Accounts</button>
+              <button class="pill-btn" data-dirfilter="high" onclick="setDirectoryPill(this, 'high')">VIP (≥ $1,000)</button>
+              <button class="pill-btn" data-dirfilter="low" onclick="setDirectoryPill(this, 'low')">Low Balance (&lt; $100)</button>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Account No.</th>
+                    <th>Customer Full Name</th>
+                    <th>Phone</th>
+                    <th>Security PIN</th>
+                    <th>Current Balance ($)</th>
+                    <th>Total Deposited ($)</th>
+                    <th>Total Withdrawn ($)</th>
+                    <th>Transactions</th>
+                    <th>Registered Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="directoryTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Manager Tab 3: Global System Ledger -->
+        <div id="mgrLedger" class="mgr-tab-pane">
+          <div class="card">
+            <div class="card-header-bar">
+              <h4>📜 Global Bank System Ledger (Audit Trail)</h4>
+              <div class="search-filter-box">
+                <select id="ledgerTypeFilter" class="form-control-sm" onchange="filterLedger()">
+                  <option value="All">All Types</option>
+                  <option value="Deposit">Deposits Only</option>
+                  <option value="Withdrawal">Withdrawals Only</option>
+                  <option value="Initial Deposit">Initial Deposits</option>
+                </select>
+                <input type="text" id="ledgerSearchInput" class="form-control-sm" placeholder="Search account/name..." />
+                <button class="btn btn-sm btn-indigo" onclick="filterLedger()">Apply</button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tx ID</th>
+                    <th>Date & Time</th>
+                    <th>Account No.</th>
+                    <th>Customer Name</th>
+                    <th>Type</th>
+                    <th>Amount ($)</th>
+                    <th>Balance After ($)</th>
+                  </tr>
+                </thead>
+                <tbody id="ledgerTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Manager Tab 4: Security & Login Audit -->
+        <div id="mgrSecurity" class="mgr-tab-pane">
+          <div class="card">
+            <div class="card-header-bar">
+              <h4>🔐 Security & Login Audit Trail</h4>
+              <div class="search-filter-box">
+                <select id="secRoleFilter" class="form-control-sm" onchange="filterSecurity()">
+                  <option value="All">All Roles</option>
+                  <option value="Customer">Customer</option>
+                  <option value="Bank Manager">Bank Manager</option>
+                </select>
+                <select id="secStatusFilter" class="form-control-sm" onchange="filterSecurity()">
+                  <option value="All">All Statuses</option>
+                  <option value="SUCCESS">SUCCESS Only</option>
+                  <option value="FAILED">FAILED (Alerts)</option>
+                </select>
+                <input type="text" id="secSearchInput" class="form-control-sm" placeholder="Search user ID/name..." />
+                <button class="btn btn-sm btn-purple" onclick="filterSecurity()">Filter</button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Log ID</th>
+                    <th>Timestamp</th>
+                    <th>Account / Username</th>
+                    <th>User / Holder Name</th>
+                    <th>Role</th>
+                    <th>Login Status</th>
+                    <th>Audit Details / Notes</th>
+                  </tr>
+                </thead>
+                <tbody id="securityTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 💳 CUSTOMER ONLINE BANKING PORTAL -->
+    <section id="viewCustomer" class="view-section">
+      <div class="customer-layout">
+        <!-- Customer Top Hero Card -->
+        <div class="card customer-hero-card">
+          <div class="hero-left">
+            <span class="hero-label">TOTAL AVAILABLE BALANCE</span>
+            <h1 class="hero-balance" id="custHeroBalance">$0.00</h1>
+            <span class="hero-sub" id="custHeroLastLogin">🔐 Last Login: Just now</span>
+          </div>
+          <div class="hero-right">
+            <span class="hero-acc" id="custHeroAccNum">Account No: 000000</span>
+            <span class="hero-phone" id="custHeroPhone">Phone: -</span>
+            <span class="hero-date" id="custHeroDate">Member Since: 2026-01-01</span>
+          </div>
+        </div>
+
+        <!-- Customer Operations & Statement Split -->
+        <div class="dashboard-split">
+          <!-- Left: Deposit & Withdraw Cards -->
+          <div class="flex-1 ops-column">
+            <!-- Deposit Card -->
+            <div class="card op-card">
+              <div class="card-header">
+                <h4>💰 Deposit Money</h4>
+              </div>
+              <form id="formCustDeposit">
+                <div class="form-group">
+                  <label>Amount ($)</label>
+                  <input type="number" id="custDepositAmt" class="form-control" min="0.01" step="0.01" placeholder="0.00" required />
+                </div>
+                <div class="quick-presets">
+                  <button type="button" class="preset-btn" onclick="setPreset('custDepositAmt', 50)">+$50</button>
+                  <button type="button" class="preset-btn" onclick="setPreset('custDepositAmt', 100)">+$100</button>
+                  <button type="button" class="preset-btn" onclick="setPreset('custDepositAmt', 500)">+$500</button>
+                  <button type="button" class="preset-btn" onclick="setPreset('custDepositAmt', 1000)">+$1000</button>
+                </div>
+                <button type="submit" class="btn btn-emerald btn-block">Confirm Deposit ✓</button>
+              </form>
+            </div>
+
+            <!-- Withdraw Card -->
+            <div class="card op-card">
+              <div class="card-header">
+                <h4>💳 Withdraw Money</h4>
+              </div>
+              <form id="formCustWithdraw">
+                <div class="form-group">
+                  <label>Amount ($)</label>
+                  <input type="number" id="custWithdrawAmt" class="form-control" min="0.01" step="0.01" placeholder="0.00" required />
+                </div>
+                <div class="quick-presets">
+                  <button type="button" class="preset-btn" onclick="setPreset('custWithdrawAmt', 20)">$20</button>
+                  <button type="button" class="preset-btn" onclick="setPreset('custWithdrawAmt', 50)">$50</button>
+                  <button type="button" class="preset-btn" onclick="setPreset('custWithdrawAmt', 100)">$100</button>
+                  <button type="button" class="preset-btn" onclick="setPreset('custWithdrawAmt', 200)">$200</button>
+                </div>
+                <button type="submit" class="btn btn-crimson btn-block">Confirm Withdrawal ✓</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Right: Statement History -->
+          <div class="card flex-2">
+            <div class="card-header-bar">
+              <h4>📊 Personal Statement History</h4>
+              <div>
+                <button class="btn btn-sm btn-outline-secondary" onclick="showModal('modalCustSecurity')">🔐 My Login Activity</button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="refreshCustomerView()">🔄 Refresh</button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date & Time</th>
+                    <th>Type</th>
+                    <th>Amount ($)</th>
+                    <th>Resulting Balance ($)</th>
+                  </tr>
+                </thead>
+                <tbody id="custStatementTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODALS -->
+
+  <!-- Modal 1: Customer Dossier & Statement (Manager View) -->
+  <div id="modalDossier" class="modal-overlay">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="dossierTitle">👤 Customer Dossier</h3>
+        <button class="modal-close" onclick="closeModal('modalDossier')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="dossier-info-box" id="dossierInfoBox"></div>
+        <div class="table-responsive" style="max-height: 280px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date & Time</th>
+                <th>Type</th>
+                <th>Amount ($)</th>
+                <th>Balance After ($)</th>
+              </tr>
+            </thead>
+            <tbody id="dossierTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modalDossier')">Close Dossier</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Edit Customer Account (Manager View) -->
+  <div id="modalEditAcc" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>✏️ Edit Customer Account</h3>
+        <button class="modal-close" onclick="closeModal('modalEditAcc')">✕</button>
+      </div>
+      <form id="formEditAcc">
+        <div class="modal-body">
+          <input type="hidden" id="editAccNum" />
+          <div class="form-group">
+            <label>Customer Full Name</label>
+            <input type="text" id="editName" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="editPhone" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label>Reset Security PIN (Leave blank to keep existing PIN)</label>
+            <input type="password" id="editPin" class="form-control" maxlength="4" placeholder="New 4-digit PIN" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalEditAcc')">Cancel</button>
+          <button type="submit" class="btn btn-emerald">Save Changes ✓</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Cashier Operations (Manager View) -->
+  <div id="modalCashier" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="cashierTitle">💵 Manager Cashier Operations</h3>
+        <button class="modal-close" onclick="closeModal('modalCashier')">✕</button>
+      </div>
+      <form id="formCashier">
+        <div class="modal-body">
+          <input type="hidden" id="cashierAccNum" />
+          <div class="form-group">
+            <label>Transaction Type</label>
+            <select id="cashierType" class="form-control">
+              <option value="Deposit">Deposit Funds</option>
+              <option value="Withdrawal">Withdraw Funds</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Amount ($)</label>
+            <input type="number" id="cashierAmount" class="form-control" min="0.01" step="0.01" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalCashier')">Cancel</button>
+          <button type="submit" class="btn btn-indigo">Execute Transaction ✓</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Manager Open Customer Account -->
+  <div id="modalManagerCreateAcc" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>➕ Open Customer Account as Manager</h3>
+        <button class="modal-close" onclick="closeModal('modalManagerCreateAcc')">✕</button>
+      </div>
+      <form id="formMgrCreate">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Customer Full Name</label>
+            <input type="text" id="mgrCreateName" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="mgrCreatePhone" class="form-control" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group col-half">
+              <label>4-Digit PIN</label>
+              <input type="password" id="mgrCreatePin" class="form-control" maxlength="4" value="1234" required />
+            </div>
+            <div class="form-group col-half">
+              <label>Initial Deposit ($)</label>
+              <input type="number" id="mgrCreateDeposit" class="form-control" value="200.00" min="0" step="0.01" required />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalManagerCreateAcc')">Cancel</button>
+          <button type="submit" class="btn btn-emerald">Create Account ✓</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 5: Customer View My Login Activity -->
+  <div id="modalCustSecurity" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🔐 My Login & Security Activity</h3>
+        <button class="modal-close" onclick="closeModal('modalCustSecurity')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="table-responsive" style="max-height: 250px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date & Time</th>
+                <th>Status</th>
+                <th>Audit Details</th>
+              </tr>
+            </thead>
+            <tbody id="custSecurityTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modalCustSecurity')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Find Account No by Mobile Number -->
+  <div id="modalFindAccount" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🔍 Find Account Number by Mobile Number</h3>
+        <button class="modal-close" onclick="closeModal('modalFindAccount')">✕</button>
+      </div>
+      <form id="formFindAccount">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Registered Mobile Phone Number</label>
+            <input type="tel" id="findPhoneInput" class="form-control" placeholder="e.g. 9876543210" required />
+          </div>
+          <div id="findAccountResult" style="display:none; margin-top:1rem; padding:0.85rem; border-radius:8px; background:#ecfdf5; border:1px solid #a7f3d0; font-size:0.9rem;"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalFindAccount')">Close</button>
+          <button type="submit" class="btn btn-primary">Find My Account Number 🔍</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
